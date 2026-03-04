@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="url#1A1208">
+<title>Hanutçu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,400&family=Inter:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0E0A04;
+    --bg:        #1A1208;
+    --card:      #231809;
+    --card2:     #2C1F0A;
+    --gold:      #C9A84C;
+    --gold-warm: #E8C97A;
+    --gold-dim:  #6B5520;
+    --gold-pale: rgba(201,168,76,0.1);
+    --text:      #F0E6D0;
+    --muted:     #7A6040;
+    --border:    rgba(201,168,76,0.18);
+    --green:     #7DC97A;
+    --red:       #E07070;
+    --safe:      44px;
+    --result-bg1: #251A08;
+    --result-bg2: #1A1005;
+    --detay-border: rgba(255,255,255,0.04);
+    --net-key: rgba(255,255,255,0.5);
+  }
+
+  html.light {
+    --bg:        #FAF6EE;
+    --card:      #FFFFFF;
+    --card2:     #F2EAD8;
+    --gold:      #A0720A;
+    --gold-warm: #7A5508;
+    --gold-dim:  #C9A84C;
+    --gold-pale: rgba(160,114,10,0.08);
+    --text:      #1A1208;
+    --muted:     #8A7050;
+    --border:    rgba(160,114,10,0.2);
+    --green:     #2E7D32;
+    --red:       #C62828;
+    --result-bg1: #FDF6E3;
+    --result-bg2: #F5EDD0;
+    --detay-border: rgba(0,0,0,0.06);
+    --net-key: rgba(0,0,0,0.5);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overscroll-behavior: none;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* Tema geçiş butonu */
+  .theme-btn {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 600;
+    color: var(--text);
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  .theme-btn:hover { border-color: var(--gold); }
+  .theme-btn .t-icon { font-size: 16px; line-height: 1; }
+
+  body {
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 60%);
+  }
+
+  .screen {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .topbar {
+    padding: 52px 20px 20px;
+    text-align: center;
+    position: relative;
+  }
+  .topbar::after {
+    content: '';
+    position: absolute; bottom: 0; left: 20px; right: 20px; height: 1px;
+    background: var(--border);
+  }
+
+  .app-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 6px; font-weight: 600;
+  }
+
+  .app-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 700; color: var(--text);
+    line-height: 1.1;
+  }
+  .app-title em { color: var(--gold); font-style: italic; }
+
+  /* ── AYAR SEÇİMİ ── */
+  .section { padding: 20px 16px 0; }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; letter-spacing: 0.5px;
+    color: var(--text); margin-bottom: 10px; padding-left: 4px;
+    font-weight: 600;
+  }
+
+  .ayar-row {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+  }
+
+  .ayar-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 8px 12px;
+    min-height: var(--safe);
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: all 0.15s;
+    -webkit-appearance: none;
+  }
+  .ayar-btn .b-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  .ayar-btn .b-has {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px; color: var(--gold-dim);
+  }
+  .ayar-btn.active {
+    background: var(--gold-pale);
+    border-color: var(--gold);
+  }
+  .ayar-btn.active .b-name { color: var(--gold-warm); }
+  .ayar-btn.active .b-has  { color: var(--gold); }
+
+  /* ── INPUT ALANLAR ── */
+  .inputs { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px; }
+
+  .inp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    min-height: 64px;
+  }
+
+  .inp-card .ilabel {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--text); flex-shrink: 0;
+  }
+
+  .inp-right {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .inp-card input {
+    background: transparent; border: none; outline: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 22px; font-weight: 700; color: var(--text);
+    text-align: right; width: 110px;
+    -moz-appearance: textfield;
+    /* iOS fix */
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+  .inp-card input::-webkit-inner-spin-button,
+  .inp-card input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .inp-unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; color: var(--muted); white-space: nowrap;
+  }
+
+  /* Milyem çifti — yan yana özel kart */
+  .milyem-pair {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .milyem-pair .pair-row {
+    display: flex; align-items: center;
+    padding: 14px 16px; min-height: 60px;
+  }
+  .milyem-pair .pair-row:first-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .milyem-pair .pair-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 12px; flex-shrink: 0;
+  }
+  .dot-alis  { background: var(--muted); }
+  .dot-satis { background: var(--gold); }
+
+  .milyem-pair .pair-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--text); flex: 1;
+  }
+
+  .milyem-pair input {
+    background: transparent; border: none; outline: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 22px; font-weight: 700;
+    text-align: right; width: 90px;
+    -moz-appearance: textfield;
+    -webkit-appearance: none; border-radius: 0;
+  }
+  .milyem-pair input::-webkit-inner-spin-button,
+  .milyem-pair input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .input-alis  { color: var(--text); }
+  .input-satis { color: var(--gold-warm); }
+
+  .milyem-pair .pair-unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; color: var(--muted); margin-left: 6px; width: 46px;
+  }
+
+  /* Fark bandı */
+  .fark-bant {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    font-family: 'Inter', sans-serif; font-size: 12px;
+  }
+  .fark-bant .fb-label { color: var(--muted); }
+  .fark-bant .fb-num   { color: var(--text); font-size: 22px; font-weight: 700; }
+  .fark-bant .fb-arrow { color: var(--gold-dim); font-size: 16px; }
+  .fark-bant .fb-fark  { font-size: 22px; font-weight: 700; }
+
+  /* ── SONUÇ KARTI ── */
+  .result-section { padding: 16px 16px 0; }
+
+  .result-card {
+    background: linear-gradient(160deg, var(--result-bg1) 0%, var(--result-bg2) 100%);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* Ana kâr */
+  .kar-hero {
+    text-align: center;
+    padding: 28px 20px 24px;
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+  }
+  .kar-hero .kh-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .kar-hero .kh-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px; font-weight: 700; line-height: 1;
+    transition: color 0.25s;
+  }
+  .kh-val.pos { color: var(--green); }
+  .kh-val.neg { color: var(--red); }
+  .kar-hero .kh-pct {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px; color: var(--muted); margin-top: 6px;
+  }
+
+  /* 3 metrik */
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+  }
+  .met {
+    padding: 16px 10px;
+    text-align: center;
+    border-right: 1px solid rgba(201,168,76,0.08);
+  }
+  .met:last-child { border-right: none; }
+  .met .m-lbl {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .met .m-val {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--text);
+  }
+
+  /* Detay satırları */
+  .detay { padding: 16px 18px 20px; }
+  .detay-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--detay-border);
+    gap: 12px;
+  }
+  .detay-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .dr-key {
+    font-size: 12px; color: var(--muted); line-height: 1.4; flex: 1;
+  }
+  .dr-val {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0;
+  }
+  .detay-row.net-row .dr-key { color: var(--net-key); font-weight: 600; }
+  .detay-row.net-row .dr-val { font-size: 15px; }
+
+  .uyari {
+    margin: 0 16px 0;
+    background: rgba(224,112,112,0.1);
+    border: 1px solid rgba(224,112,112,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; color: var(--red);
+    text-align: center; display: none;
+  }
+
+  .spacer { height: 20px; }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- BAŞLIK -->
+  <div class="topbar">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+      <span class="t-icon" id="themeIcon">☀️</span>
+    </button>
+    <div class="app-name">Hanutçu</div>
+    <div class="app-title">İşçilik <em>Kâr</em> Hesaplayıcı</div>
+  </div>
+
+  <!-- ALTIN AYARI -->
+  <div class="section" style="margin-top:20px;">
+    <div class="section-label">Altın Ayarı</div>
+    <div class="ayar-row">
+      <button class="ayar-btn active" data-has="0.585">
+        <span class="b-name">14 Ayar</span>
+        <span class="b-has">0.585</span>
+      </button>
+      <button class="ayar-btn" data-has="0.750">
+        <span class="b-name">18 Ayar</span>
+        <span class="b-has">0.750</span>
+      </button>
+      <button class="ayar-btn" data-has="0.916">
+        <span class="b-name">22 Ayar</span>
+        <span class="b-has">0.916</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GİRİŞLER -->
+  <div class="inputs">
+
+    <div class="section-label" style="padding-left:4px; margin-bottom:-4px;">Ürün Bilgileri</div>
+
+    <div class="inp-card">
+      <span class="ilabel">Gram</span>
+      <div class="inp-right">
+        <input type="number" id="gram" value="" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+        <span class="inp-unit">gr</span>
+      </div>
+    </div>
+
+    <div class="inp-card">
+      <span class="ilabel">Has Altın Fiyatı</span>
+      <div class="inp-right">
+        <input type="number" id="hasAltin" value="" placeholder="—" step="10" min="0" inputmode="numeric">
+        <span class="inp-unit">₺/gr</span>
+      </div>
+    </div>
+    <!-- Haremaltın link satırı -->
+    <a href="https://www.haremaltin.com/grafik?tip=altin&birim=ALTIN" target="_blank" style="
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 14px; border-radius: 8px; margin-top: -4px;
+      background: var(--card2); border: 1px solid var(--border);
+      font-family: 'Inter', sans-serif; font-size: 12px; color: var(--muted);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    " onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+      <span style="font-size:14px;">📈</span>
+      <span>Güncel has altın satış fiyatı için <strong style="color:var(--gold)">Haremaltın'ı kontrol edin</strong></span>
+      <span style="margin-left:auto; color:var(--gold-dim); font-size:14px;">↗</span>
+    </a>
+
+    <div class="section-label" style="padding-left:4px; margin-bottom:-4px; margin-top:6px;">İşçilik Milyemi</div>
+
+    <div class="milyem-pair">
+      <div class="pair-row">
+        <span class="pair-dot dot-alis"></span>
+        <span class="pair-label">Alış</span>
+        <input class="input-alis" type="number" id="alisMilyem" value="" placeholder="0" step="1" min="0" inputmode="numeric">
+        <span class="pair-unit">milyem</span>
+      </div>
+      <div class="pair-row">
+        <span class="pair-dot dot-satis"></span>
+        <span class="pair-label">Satış</span>
+        <input class="input-satis" type="number" id="satisMilyem" value="" placeholder="0" step="1" min="0" inputmode="numeric">
+        <span class="pair-unit">milyem</span>
+      </div>
+    </div>
+
+    <!-- Fark bandı -->
+    <div class="fark-bant">
+      <span class="fb-label">Fark</span>
+      <span class="fb-num" id="fb-alis">—</span>
+      <span class="fb-arrow">→</span>
+      <span class="fb-num" id="fb-satis">—</span>
+      <span class="fb-arrow">=</span>
+      <span class="fb-fark" id="fb-fark">— milyem</span>
+    </div>
+
+  </div>
+
+  <!-- SONUÇLAR -->
+  <div class="result-section">
+    <div class="result-card">
+
+      <div class="kar-hero">
+        <div class="kh-label" style="font-family:'Syne',sans-serif; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:10px;">Net Kâr</div>
+        <div class="kh-val pos" id="r-kar">—</div>
+        <div class="kh-pct" id="r-pct">—</div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="met">
+          <div class="m-lbl">Alış</div>
+          <div class="m-val" id="r-alis">—</div>
+        </div>
+        <div class="met">
+          <div class="m-lbl">Satış</div>
+          <div class="m-val" id="r-satis">—</div>
+        </div>
+        <div class="met">
+          <div class="m-lbl">Marj</div>
+          <div class="m-val" id="r-marj">—</div>
+        </div>
+      </div>
+
+      <div class="detay">
+        <div class="detay-row">
+          <span class="dr-key">Has altın değeri</span>
+          <span class="dr-val" id="d-has">—</span>
+        </div>
+        <div class="detay-row">
+          <span class="dr-key">Alış işçiliği</span>
+          <span class="dr-val" id="d-alis-isc">—</span>
+        </div>
+        <div class="detay-row">
+          <span class="dr-key">Satış işçiliği</span>
+          <span class="dr-val" id="d-satis-isc">—</span>
+        </div>
+        <div class="detay-row net-row">
+          <span class="dr-key">Net Kâr</span>
+          <span class="dr-val" id="d-net">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="uyari" id="uyari">⚠ Alış milyemi satış milyeminden yüksek — zarar!</div>
+  <div class="spacer"></div>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let seciliHas = 0.585;
+  let isLight = false;
+
+  function toggleTheme() {
+    isLight = !isLight;
+    document.documentElement.classList.toggle('light', isLight);
+    $('themeIcon').textContent = isLight ? '🌙' : '☀️';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', isLight ? '#FAF6EE' : '#1A1208');
+  }
+
+  document.querySelectorAll('.ayar-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ayar-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      seciliHas = parseFloat(btn.dataset.has);
+      hesapla();
+    });
+  });
+
+  ['gram','hasAltin','alisMilyem','satisMilyem'].forEach(id => {
+    $(id).addEventListener('input', hesapla);
+    $(id).addEventListener('change', hesapla);
+    $(id).addEventListener('blur', hesapla);
+  });
+
+  function fmt(val) {
+    return val.toLocaleString('tr-TR', {minimumFractionDigits:0, maximumFractionDigits:0}) + ' ₺';
+  }
+  function fmtDec(val) {
+    return val.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
+  }
+
+  function hesapla() {
+    const gram   = parseFloat($('gram').value)       || 0;
+    const hasF   = parseFloat($('hasAltin').value)   || 0;
+    const alisM  = parseFloat($('alisMilyem').value) || 0;
+    const satisM = parseFloat($('satisMilyem').value)|| 0;
+    const fark   = satisM - alisM;
+
+    // Fark bandı
+    $('fb-alis').textContent  = alisM;
+    $('fb-satis').textContent = satisM;
+    const farkEl = $('fb-fark');
+    farkEl.textContent = (fark >= 0 ? '+' : '') + fark + ' milyem';
+    farkEl.style.color = fark >= 0 ? 'var(--gold)' : 'var(--red)';
+
+    const hasAltin     = gram * seciliHas * hasF;
+    const alisIscilik  = gram * (alisM  / 1000) * hasF;
+    const satisIscilik = gram * (satisM / 1000) * hasF;
+    const alisToplam   = hasAltin + alisIscilik;
+    const satisToplam  = hasAltin + satisIscilik;
+    const netKar       = satisIscilik - alisIscilik;
+    const marj         = satisToplam > 0 ? (netKar / satisToplam * 100) : 0;
+    const pct          = alisToplam  > 0 ? (netKar / alisToplam  * 100) : 0;
+
+    const karEl = $('r-kar');
+    karEl.textContent = fmt(netKar);
+    karEl.className   = 'kh-val ' + (netKar >= 0 ? 'pos' : 'neg');
+
+    $('r-pct').textContent   = 'Alış maliyetine göre %' + pct.toFixed(1) + ' kâr';
+    $('r-alis').textContent  = fmt(alisToplam);
+    $('r-satis').textContent = fmt(satisToplam);
+    $('r-marj').textContent  = '%' + marj.toFixed(1);
+
+    $('d-has').textContent       = fmtDec(hasAltin);
+    $('d-alis-isc').textContent  = fmtDec(alisIscilik);
+    $('d-satis-isc').textContent = fmtDec(satisIscilik);
+
+    const netEl = $('d-net');
+    netEl.textContent  = fmtDec(netKar);
+    netEl.style.color  = netKar >= 0 ? 'var(--green)' : 'var(--red)';
+
+    $('uyari').style.display = fark < 0 ? 'block' : 'none';
+  }
+
+  hesapla();
+</script>
+</body>
+</html>
